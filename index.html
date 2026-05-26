@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WEB ENC DAXXLAM</title>
+    <style>
+        /* Desain Dasar & Tema Hacker */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Courier New', Courier, monospace;
+        }
+
+        body {
+            background-color: #000;
+            color: #00ff00;
+            overflow: hidden;
+            height: 100vh;
+            position: relative;
+        }
+
+        /* Latar Belakang Animasi Matrix (Hacker) */
+        canvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+        }
+
+        /* Kontainer Utama */
+        .container {
+            position: relative;
+            z-index: 2;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            width: 100%;
+            padding: 20px;
+            background: rgba(0, 0, 0, 0.75);
+        }
+
+        /* Bagian 1: Halaman Selamat Datang */
+        #welcome-screen {
+            text-align: center;
+            animation: fadeIn 1.5s ease-in-out;
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 30px;
+            text-shadow: 0 0 10px #00ff00;
+            letter-spacing: 2px;
+        }
+
+        /* Tombol Gaya Hacker */
+        .btn {
+            background: transparent;
+            color: #00ff00;
+            border: 2px solid #00ff00;
+            padding: 12px 30px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            cursor: pointer;
+            border-radius: 5px;
+            transition: all 0.3s ease;
+            box-shadow: 0 0 10px rgba(0, 255, 0, 0.3);
+            margin: 5px;
+        }
+
+        .btn:hover {
+            background: #00ff00;
+            color: #000;
+            box-shadow: 0 0 20px #00ff00;
+        }
+
+        .btn-tele {
+            border-color: #0088cc;
+            color: #0088cc;
+            box-shadow: 0 0 10px rgba(0, 136, 204, 0.3);
+        }
+
+        .btn-tele:hover {
+            background: #0088cc;
+            color: #fff;
+            box-shadow: 0 0 20px #0088cc;
+        }
+
+        /* Bagian 2: Halaman Fungsi Enkripsi */
+        #enc-screen {
+            display: none;
+            width: 100%;
+            max-width: 600px;
+            background: rgba(0, 20, 0, 0.9);
+            border: 1px solid #00ff00;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 0 20px rgba(0, 255, 0, 0.2);
+        }
+
+        h2 {
+            font-size: 1.8rem;
+            margin-bottom: 20px;
+            text-align: center;
+            text-shadow: 0 0 5px #00ff00;
+        }
+
+        label {
+            display: block;
+            margin-top: 15px;
+            margin-bottom: 5px;
+            font-size: 1rem;
+        }
+
+        textarea {
+            width: 100%;
+            height: 100px;
+            background: #000;
+            border: 1px solid #00ff00;
+            color: #00ff00;
+            padding: 10px;
+            font-size: 1rem;
+            resize: none;
+            outline: none;
+        }
+
+        textarea:focus {
+            box-shadow: 0 0 10px rgba(0, 255, 0, 0.5);
+        }
+
+        .action-container {
+            margin-top: 15px;
+            margin-bottom: 15px;
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        /* Animasi Transisi */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: scale(0.9); }
+            to { opacity: 1; transform: scale(1); }
+        }
+    </style>
+</head>
+<body>
+
+    <canvas id="hackerMatrix"></canvas>
+
+    <div class="container">
+        
+        <div id="welcome-screen">
+            <h1>SELAMAT DATANG DI WEB ENC DAXXLAM</h1>
+            <button class="btn" onclick="masukKeDashboard()">MASUK</button>
+        </div>
+
+        <div id="enc-screen">
+            <h2>ENC FUNCTION TOOL</h2>
+            
+            <label for="inputText">Masukkan Teks Biasa (Plaintext):</label>
+            <textarea id="inputText" placeholder="Ketik teks yang ingin di-enkripsi di sini..."></textarea>
+            
+            <div class="action-container">
+                <button class="btn" onclick="prosesEnkripsi()">ENKRIPSI DATA</button>
+            </div>
+
+            <label for="outputText">Hasil Enkripsi (Ciphertext):</label>
+            <textarea id="outputText" readonly placeholder="Hasil enkripsi akan muncul di sini..."></textarea>
+            
+            <div class="action-container">
+                <button class="btn" onclick="salinTeks()">SALIN TEKS</button>
+                <button class="btn btn-tele" onclick="bukaTelegram()">HUBUNGI TELEGRAM</button>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        // --- 1. Logika Navigasi & Integrasi ---
+        function masukKeDashboard() {
+            document.getElementById('welcome-screen').style.display = 'none';
+            const encScreen = document.getElementById('enc-screen');
+            encScreen.style.display = 'block';
+            encScreen.style.animation = 'fadeIn 0.8s ease-in-out';
+        }
+
+        function bukaTelegram() {
+            // Membuka tautan menuju username Telegram yang ditentukan
+            window.open('https://t.me/SpeedXB', '_blank');
+        }
+
+        // --- 2. Logika Fungsi Enkripsi (Base64) ---
+        function prosesEnkripsi() {
+            const input = document.getElementById('inputText').value;
+            const outputField = document.getElementById('outputText');
+
+            if (input.trim() === "") {
+                alert("Masukkan teks terlebih dahulu sebelum melakukan enkripsi!");
+                return;
+            }
+
+            try {
+                const hasilEnkripsi = btoa(unescape(encodeURIComponent(input)));
+                outputField.value = hasilEnkripsi;
+            } catch (e) {
+                outputField.value = "Terjadi kesalahan saat proses enkripsi.";
+            }
+        }
+
+        // --- 3. Fungsi Salin Teks Otomatis ---
+        function salinTeks() {
+            const outputField = document.getElementById('outputText');
+            
+            if (outputField.value.trim() === "") {
+                alert("Tidak ada teks hasil enkripsi yang bisa disalin!");
+                return;
+            }
+
+            // Menyalin teks ke clipboard perangkat pengguna
+            navigator.clipboard.writeText(outputField.value)
+                .then(() => {
+                    alert("Teks berhasil disalin ke clipboard!");
+                })
+                .catch(err => {
+                    alert("Gagal menyalin teks secara otomatis: " + err);
+                });
+        }
+
+        // --- 4. Efek Animasi Matrix Background ---
+        const canvas = document.getElementById('hackerMatrix');
+        const ctx = canvas.getContext('2d');
+
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        resizeCanvas();
+        window.addEventListener('resize', resizeCanvas);
+
+        const katakana = "ｱｲｳｴｵｶｷｸｹｺｻｼｽｾｿﾀﾁﾂﾃﾄﾅﾆﾇﾈﾉﾊﾋﾌﾍﾎﾏﾐﾑﾒﾓﾔﾕﾖﾗﾘﾙﾚﾛﾜﾝ1234567890ABCDEFGHIJKLMNO";
+        const alphabet = katakana.split("");
+
+        const fontSize = 16;
+        const columns = canvas.width / fontSize;
+
+        const rainDrops = [];
+        for (let x = 0; x < columns; x++) {
+            rainDrops[x] = 1;
+        }
+
+        function drawMatrix() {
+            ctx.fillStyle = 'rgba(0, 0, 0, 0.05)';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            ctx.fillStyle = '#0F0';
+            ctx.font = fontSize + 'px monospace';
+
+            for (let i = 0; i < rainDrops.length; i++) {
+                const text = alphabet[Math.floor(Math.random() * alphabet.length)];
+                ctx.fillText(text, i * fontSize, rainDrops[i] * fontSize);
+
+                if (rainDrops[i] * fontSize > canvas.height && Math.random() > 0.975) {
+                    rainDrops[i] = 0;
+                }
+                rainDrops[i]++;
+            }
+        }
+
+        setInterval(drawMatrix, 30);
+    </script>
+</body>
+</html>
